@@ -1,2 +1,5 @@
-# codeaibc-ghaziakhan-away-ride-studio-3
-away-ride-studio by Ghazia Khan
+# away-ride-studio
+
+Built by **Ghazia Khan** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/ghaziakhan/away-ride-studio-3/

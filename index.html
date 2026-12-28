@@ -1,0 +1,420 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Away — Cars with Driver for Your Ride</title><meta name="description" content="Away ride demo: book available cars with driver, choose pickup and drop location with suggestions.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#07111f;color:#f5f8ff}button,input,select{font:inherit}a{color:inherit}
+:root{--lime:#b7f34a;--cyan:#35d6ff;--card:#0e1d33;--mut:#a9bad2}
+header{position:fixed;inset:0 0 auto;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;background:linear-gradient(#04101fdd,#04101f00)}
+.logo{font-size:34px;font-weight:950;letter-spacing:-2px}.logo span{color:var(--lime)}nav{display:flex;gap:22px;font-weight:700}nav a{text-decoration:none}
+.pill{border:1px solid #ffffff33;background:#ffffff14;color:white;border-radius:999px;padding:10px 16px;cursor:pointer;backdrop-filter:blur(10px)}
+.hero{min-height:100svh;position:relative;display:grid;align-items:center;padding:110px 5vw 50px;overflow:hidden;background:#07111f}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#04101ff2 0%,#04101fb8 48%,#04101f22),url(__PIC0__) center/cover;transform:scale(1.08);animation:zoom 14s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.16) translateX(-1.5%)}}
+.hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-90px;height:180px;background:radial-gradient(ellipse at center,#b7f34a55,transparent 65%);filter:blur(10px)}
+.heroGrid{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .85fr;gap:42px;align-items:center;width:min(1240px,100%);margin:auto}
+.eyebrow{color:var(--lime);font-weight:900;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(54px,8vw,112px);line-height:.92;letter-spacing:-.055em;margin:14px 0}h1 em{color:var(--lime);font-style:normal}
+.lead{font-size:20px;line-height:1.6;color:#dbe7f7;max-width:620px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}.stat{background:#ffffff12;border:1px solid #ffffff25;border-radius:18px;padding:14px 18px;backdrop-filter:blur(12px)}.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:13px}
+.book{background:#fffffff2;color:#0a1729;border-radius:28px;padding:26px;box-shadow:0 35px 90px #0009;transform:perspective(1000px) rotateY(-3deg) rotateX(1deg);transition:.35s}.book:hover{transform:perspective(1000px) rotateY(0)}
+.book h2{margin:0 0 4px;font-size:30px}.book p{color:#5d6d83;margin:0 0 18px}.field{position:relative;margin:14px 0}.field label{font-size:13px;font-weight:900;color:#52637a;text-transform:uppercase;letter-spacing:.06em}
+.field input,.field select{width:100%;margin-top:7px;padding:15px 16px;border:2px solid #dce6f2;border-radius:15px;background:#f8fbff;outline:none}.field input:focus{border-color:var(--cyan)}
+.suggest{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);background:white;border:1px solid #dce6f2;border-radius:16px;box-shadow:0 22px 50px #0a172933;overflow:hidden;display:none;max-height:280px;overflow-y:auto}
+.suggest button{display:flex;width:100%;gap:10px;text-align:left;border:0;background:white;padding:13px 15px;cursor:pointer}.suggest button:hover{background:#eef9ff}.suggest small{color:#71839b;margin-left:auto}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.swap{width:44px;height:44px;border-radius:50%;border:0;background:#0a1729;color:var(--lime);font-size:21px;cursor:pointer;margin:-4px auto;display:block;position:relative;z-index:3}
+.cta{width:100%;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,var(--lime),#65e6a3);font-weight:950;font-size:17px;cursor:pointer;color:#10200d}.ghost{width:100%;border:0;background:transparent;color:#087ea4;font-weight:800;padding:10px;cursor:pointer}
+section{padding:86px 5vw}.wrap{width:min(1240px,100%);margin:auto}.secHead{display:flex;justify-content:space-between;gap:25px;align-items:end;flex-wrap:wrap}h2.big{font-size:clamp(38px,5vw,64px);letter-spacing:-.04em;margin:8px 0}.mut{color:var(--mut);line-height:1.65}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}.filters button,.filters select{border:1px solid #ffffff2a;background:#ffffff0d;color:white;border-radius:999px;padding:11px 16px;cursor:pointer}.filters button.on{background:var(--lime);color:#13240e;font-weight:900}.filters select option{color:#111}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.car{background:linear-gradient(160deg,#12263f,#0a182b);border:1px solid #ffffff1c;border-radius:26px;overflow:hidden;transition:.3s;transform-style:preserve-3d}.car:hover{transform:translateY(-7px) rotateX(1deg);border-color:#b7f34a66;box-shadow:0 28px 60px #0007}
+.car img{width:100%;height:220px;object-fit:cover;display:block}.carBody{padding:20px}.carTop{display:flex;justify-content:space-between;gap:12px}.car h3{margin:0;font-size:23px}.type{color:var(--lime);font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.1em}.avail{color:#7dff9a;font-weight:800;font-size:13px;white-space:nowrap}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.meta span{background:#ffffff10;border-radius:999px;padding:7px 10px;font-size:13px;color:#d7e5f5}.driver{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}.price{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.price b{font-size:23px}.price small{color:var(--mut)}
+.bookBtn{border:0;background:var(--lime);color:#13240e;font-weight:950;border-radius:13px;padding:12px 17px;cursor:pointer}
+.route{background:linear-gradient(135deg,#0d2a24,#0a1d33);border:1px solid #ffffff1c;border-radius:30px;padding:34px;display:grid;grid-template-columns:1fr 1.2fr;gap:35px;align-items:center}
+.map{height:300px;border-radius:24px;background:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px),#081827;background-size:38px 38px;position:relative;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}.dot{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 8px #b7f34a33;animation:move 5s ease-in-out infinite alternate}@keyframes move{from{left:12%;top:72%}to{left:82%;top:22%}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.step{background:var(--card);border:1px solid #ffffff18;border-radius:24px;padding:24px}.step b{font-size:38px;color:var(--lime)}
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.review{background:#fff;color:#14243a;border-radius:24px;padding:24px}.stars{color:#f5a400;letter-spacing:2px}
+details{background:var(--card);border:1px solid #ffffff18;border-radius:18px;padding:18px 20px;margin:12px 0}summary{cursor:pointer;font-weight:850}
+footer{padding:45px 5vw;background:#040d19;color:var(--mut);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:60;background:#020914d9;display:none;place-items:center;padding:18px;backdrop-filter:blur(8px)}.modal.open{display:grid}
+.sheet{width:min(560px,100%);max-height:92svh;overflow:auto;background:white;color:#102039;border-radius:28px;padding:28px;box-shadow:0 35px 100px #000}.sheet h2{margin-top:0;font-size:34px}.sheet .field input{background:#f8fbff}
+.welcome{background:linear-gradient(150deg,#0b2138,#07111f);color:white;border:1px solid #ffffff2a}.welcome .field label{color:#b9cadd}.welcome .field input{background:#ffffff12;color:white;border-color:#ffffff2e}.welcome .field input::placeholder{color:#93a8c1}
+.close{float:right;border:0;background:#eef3f9;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:20px}.summary{background:#f2f8ff;border-radius:18px;padding:18px;line-height:1.75}.err{color:#ff7b7b;min-height:20px;font-weight:700}.ok{color:#16833d;font-weight:850}
+@media(max-width:640px){.sheet{padding:20px;max-height:96svh}.sheet h2{font-size:28px}.welcome .field{margin:10px 0}.welcome .field input{padding:13px 14px}} .toast{position:fixed;z-index:80;left:50%;bottom:24px;transform:translate(-50%,120px);background:#eaffd8;color:#17300f;padding:15px 20px;border-radius:999px;font-weight:900;transition:.35s;box-shadow:0 20px 50px #0008}.toast.show{transform:translate(-50%,0)}
+.ride{background:#f2f8ff;border-radius:18px;padding:16px;margin:12px 0;line-height:1.65}.ride button{border:0;background:#ffe1e1;color:#9b1c1c;border-radius:10px;padding:8px 12px;font-weight:850;cursor:pointer}
+@media(max-width:900px){nav{display:none}.heroGrid,.route{grid-template-columns:1fr}.grid,.reviews{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.hero{padding-top:95px}}
+@media(max-width:600px){.grid,.reviews,.steps,.row{grid-template-columns:1fr}h1{font-size:58px}.book{padding:21px}.logo{font-size:30px}section{padding:64px 5vw}}
+
+/* 3D car light + name from behind car */
+.heroLight{position:absolute;z-index:1;right:6%;top:46%;width:52vw;height:44vh;pointer-events:none;background:radial-gradient(ellipse at 78% 18%,#ffffffd9 0,#bdefff99 12%,#35d6ff44 34%,transparent 68%);filter:blur(6px);transform:perspective(700px) rotateX(38deg) rotateZ(18deg);transform-origin:78% 18%;animation:heroBeam 2.4s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes heroBeam{from{opacity:.45;transform:perspective(700px) rotateX(42deg) rotateZ(18deg) scale(.88)}to{opacity:.95;transform:perspective(700px) rotateX(34deg) rotateZ(18deg) scale(1.12)}}
+.carScene{position:relative;width:min(620px,100%);height:238px;margin:6px 0 2px;perspective:900px;isolation:isolate}
+.awayBack{position:absolute;z-index:0;left:50%;top:-4px;transform:translate(-50%,0);font-size:clamp(72px,11vw,104px);line-height:1;font-weight:950;letter-spacing:-.07em;color:#fff;text-shadow:0 2px 0 #b7f34a,0 5px 0 #5f9e2e,0 10px 0 #17351f,0 18px 38px #35d6ffcc,0 0 34px #b7f34a88;animation:awayFromBack 5s ease-in-out infinite;animation-delay:-2.7s;will-change:transform,opacity}
+.awayBack span{color:var(--lime)}
+@keyframes awayFromBack{0%{transform:translate(-50%,92px) scale(.58);opacity:0}28%{transform:translate(-50%,26px) scale(.9);opacity:1}52%{transform:translate(-50%,0) scale(1.06);opacity:1}78%{transform:translate(-50%,-4px) scale(1.09);opacity:1}100%{transform:translate(-50%,-10px) scale(1.11);opacity:0}}
+.carScene svg{position:absolute;z-index:2;left:50%;bottom:0;width:min(600px,100%);height:225px;transform:translateX(-50%);overflow:visible;filter:drop-shadow(0 24px 28px #000c);animation:carCome 5s ease-in-out infinite;animation-delay:-2.7s}
+@keyframes carCome{0%{transform:translateX(-50%) translateY(10px) scale(.94)}52%,78%{transform:translateX(-50%) translateY(0) scale(1.02)}100%{transform:translateX(-50%) translateY(-2px) scale(1.035)}}
+.beams{transform-box:fill-box;transform-origin:50% 0;animation:beamOut 1.15s ease-in-out infinite alternate}
+@keyframes beamOut{from{opacity:.55;transform:scale(.92,.8)}to{opacity:1;transform:scale(1.07,1.1)}}
+.halo{animation:haloPulse 1.15s ease-in-out infinite alternate}
+@keyframes haloPulse{from{opacity:.35}to{opacity:.85}}
+.beamFloor{position:absolute;z-index:1;left:4%;right:4%;bottom:-8px;height:58px;background:radial-gradient(ellipse at 30% 0,#dff7ffcc,transparent 58%),radial-gradient(ellipse at 70% 0,#dff7ffcc,transparent 58%),radial-gradient(ellipse at center,#35d6ff55,transparent 70%);filter:blur(9px);transform:perspective(500px) rotateX(58deg);animation:floorGlow 1.15s ease-in-out infinite alternate}
+@keyframes floorGlow{from{opacity:.5;transform:perspective(500px) rotateX(58deg) scaleX(.9)}to{opacity:1;transform:perspective(500px) rotateX(58deg) scaleX(1.08)}}
+@media(max-width:600px){.carScene{height:205px}.carScene svg{height:192px}.awayBack{font-size:78px}.heroLight{right:-18%;top:38%;width:90vw}}
+@media(prefers-reduced-motion:reduce){.awayBack,.carScene svg,.beams,.heroLight,.beamFloor{animation:none}.awayBack{opacity:1}}
+.welcome .cta{position:sticky;bottom:0;box-shadow:0 -12px 30px #07111f}.err{font-size:16px;line-height:1.4}.field.bad input{border-color:#ff7b7b!important;box-shadow:0 0 0 3px #ff7b7b55}.glow{outline:4px solid #b7f34a!important;outline-offset:2px}
+
+/* Location add + review/suggestion + ask information */
+.field textarea{width:100%;margin-top:7px;padding:15px 16px;border:2px solid #dce6f2;border-radius:15px;background:#f8fbff;outline:none;font:inherit;resize:vertical;min-height:112px}.field textarea:focus{border-color:var(--cyan)}
+.twoBoxes{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.boxCard{background:#fffffff5;color:#0a1729;border-radius:28px;padding:26px;box-shadow:0 28px 70px #0007}.boxCard h3{font-size:30px;margin:0 0 6px;letter-spacing:-.03em}.boxCard p{color:#5d6d83;line-height:1.6}.boxCard .field label{color:#52637a}.boxCard .err{color:#c62828}.boxCard .ok{color:#16833d}
+.locCard{background:linear-gradient(145deg,#10263f,#0a1a2e);border:1px solid #ffffff22;border-radius:30px;padding:30px;display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;align-items:start}.locForm{background:#fffffff5;color:#0a1729;border-radius:24px;padding:24px}.locForm .field label{color:#52637a}.locForm .err{color:#c62828}.locForm .ok{color:#16833d}
+.btnRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btnRow .cta{padding:14px 12px}.secondaryBtn{width:100%;border:2px solid #0a1729;background:white;color:#0a1729;border-radius:16px;padding:14px 12px;font-weight:950;cursor:pointer}.secondaryBtn:hover{background:#eef9ff}
+.savedList{display:grid;gap:12px;margin-top:18px}.savedItem{background:#ffffff12;border:1px solid #ffffff22;border-radius:18px;padding:16px;line-height:1.55}.savedItem b{font-size:18px}.savedItem small{color:var(--mut);display:block}.miniRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.miniBtn{border:0;border-radius:999px;padding:9px 13px;background:var(--lime);color:#13240e;font-weight:900;cursor:pointer}.miniBtn.alt{background:#dff4ff;color:#075985}.miniBtn.danger{background:#ffe1e1;color:#9b1c1c}
+.submittedList{display:grid;gap:10px;margin-top:18px}.submittedItem{background:#f2f8ff;border:1px solid #dce6f2;border-radius:16px;padding:14px;line-height:1.55}.submittedItem small{color:#5d6d83;display:block}.emptyNote{color:#5d6d83;background:#f2f8ff;border-radius:16px;padding:14px}
+.starPick{display:flex;gap:6px;margin-top:8px}.starPick button{border:0;background:#eef3f9;border-radius:12px;padding:10px 13px;font-size:20px;cursor:pointer;color:#94a3b8}.starPick button.on{background:#fff3c4;color:#f5a400;box-shadow:inset 0 0 0 2px #f5a400}
+.quickAsk{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.quickAsk button{border:1px solid #dce6f2;background:#f8fbff;border-radius:999px;padding:9px 12px;font-weight:800;cursor:pointer;color:#0a4d68}
+@media(max-width:900px){.twoBoxes,.locCard{grid-template-columns:1fr}}
+@media(max-width:600px){.btnRow{grid-template-columns:1fr}.boxCard,.locCard{padding:20px}.locForm{padding:18px}}
+</style><script src="pics1.js"></script><script src="pics2.js"></script><script src="pics3.js"></script><script src="pics4.js"></script><script src="pics5.js"></script><script src="pics6.js"></script><script>(function(){function fix(){if(!window.__P)return;if(window.__P[0]&&!document.getElementById('awayHeroPic')){var st=document.createElement('style');st.id='awayHeroPic';st.textContent='.hero:before{background-image:linear-gradient(90deg,#04101ff2 0%,#04101fb8 48%,#04101f22),url('+window.__P[0]+')!important;background-size:cover!important;background-position:center!important}';document.head.appendChild(st);}document.querySelectorAll('img').forEach(function(el){var s=el.getAttribute('src')||'';var m=s.match(/__PIC(\d+)__/);if(m&&window.__P[m[1]])el.src=window.__P[m[1]];});document.querySelectorAll('[style]').forEach(function(el){var s=el.getAttribute('style')||'';var m=s.match(/__PIC(\d+)__/);if(m&&window.__P[m[1]])el.style.backgroundImage='url('+window.__P[m[1]]+')';});}document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style']});setInterval(fix,800);});})();</script></head><body>
+<header><a class="logo" href="#top" style="text-decoration:none">away<span>.</span></a><nav><a href="#cars">Cars</a><a href="#add-location">Add location</a><a href="#how">How it works</a><a href="#reviews">Reviews</a><a href="#ask">Ask information</a><a href="#faq">FAQ</a></nav><button class="pill" id="profileBtn">My profile</button></header>
+
+<div class="modal" id="welcomeModal" role="dialog" aria-modal="true"><form class="sheet welcome" id="welcomeForm" novalidate><button class="close" type="button" data-close aria-label="Close and see front page">×</button>
+<div class="eyebrow">Welcome to Away</div><h2>Your ride starts here.</h2><p class="mut">Ride book karne se pehle apna naam, mobile number aur email add karein. Front page aur cars pehle dekh sakte hain — information sirf booking ke liye hai.</p>
+<div class="field"><label>Full name</label><input id="wName" autocomplete="name" placeholder="e.g. Ayesha Khan" required></div>
+<div class="field"><label>Mobile number</label><input id="wPhone" autocomplete="tel" inputmode="tel" placeholder="03xx xxxxxxx" required></div>
+<div class="field"><label>Email address</label><input id="wEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+<div class="err" id="wErr"></div><button class="cta" id="startBtn" type="button">Start riding →</button>
+<p class="mut" style="font-size:13px">Demo website hai — details sirf isi browser mein save hoti hain. Real booking ke liye backend chahiye hoga.</p>
+</form></div>
+
+<main id="top"><section class="hero"><div class="heroLight"></div><div class="heroGrid">
+<div><div class="eyebrow">Cars • Driver • Ride</div><h1>Go <em>Away,</em><br>we drive.</h1>
+<div class="carScene" aria-label="Away name rising from behind the car with 3D headlights coming out">
+<div class="awayBack">away<span>.</span></div>
+<div class="beamFloor"></div>
+<svg viewBox="0 0 600 260" role="img" aria-label="Car front with bright 3D headlight beams">
+<defs>
+<linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".96"/><stop offset=".38" stop-color="#bdefff" stop-opacity=".62"/><stop offset="1" stop-color="#35d6ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="carGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#29465f"/><stop offset=".45" stop-color="#0d2238"/><stop offset="1" stop-color="#040d19"/></linearGradient>
+<linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd7ff" stop-opacity=".75"/><stop offset=".45" stop-color="#0b2a44"/><stop offset="1" stop-color="#04101f"/></linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<g class="beams" filter="url(#soft)">
+<polygon points="188,154 8,258 318,258 228,166" fill="url(#beamGrad)"/>
+<polygon points="412,154 592,258 282,258 372,166" fill="url(#beamGrad)"/>
+<polygon points="196,158 92,258 250,258 222,166" fill="#ffffff" opacity=".55"/>
+<polygon points="404,158 508,258 350,258 378,166" fill="#ffffff" opacity=".55"/>
+</g>
+<ellipse cx="300" cy="249" rx="278" ry="15" fill="#35d6ff" opacity=".2"/>
+<ellipse cx="105" cy="119" rx="34" ry="17" fill="#0a1c30" stroke="#7dd7ff66"/>
+<ellipse cx="495" cy="119" rx="34" ry="17" fill="#0a1c30" stroke="#7dd7ff66"/>
+<path d="M108 212 L124 146 Q134 116 180 108 L206 72 Q216 54 248 51 L352 51 Q384 54 394 72 L420 108 Q466 116 476 146 L492 212 Q492 231 468 231 L132 231 Q108 231 108 212 Z" fill="url(#carGrad)" stroke="#8fdcff77" stroke-width="2"/>
+<path d="M214 106 L236 68 Q241 61 257 61 L343 61 Q359 61 364 68 L386 106 Z" fill="url(#glassGrad)" stroke="#bdefff55"/>
+<path d="M238 98 L282 66" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".28"/>
+<path d="M132 132 Q300 112 468 132" fill="none" stroke="#bdefff" stroke-width="3" opacity=".35"/>
+<ellipse class="halo" cx="186" cy="156" rx="68" ry="30" fill="#7dd7ff" opacity=".55" filter="url(#soft)"/>
+<ellipse class="halo" cx="414" cy="156" rx="68" ry="30" fill="#7dd7ff" opacity=".55" filter="url(#soft)"/>
+<ellipse cx="186" cy="156" rx="50" ry="18" fill="#eaf9ff" transform="rotate(-7 186 156)"/>
+<ellipse cx="414" cy="156" rx="50" ry="18" fill="#eaf9ff" transform="rotate(7 414 156)"/>
+<ellipse cx="186" cy="156" rx="25" ry="11" fill="#ffffff"/>
+<ellipse cx="414" cy="156" rx="25" ry="11" fill="#ffffff"/>
+<rect x="246" y="166" width="108" height="42" rx="17" fill="#050f1c" stroke="#c9d8e8" stroke-width="2"/>
+<path d="M266 170v34M286 170v34M306 170v34M326 170v34" stroke="#9fb6ca" stroke-width="4"/>
+<rect x="126" y="219" width="48" height="24" rx="8" fill="#02070f"/><rect x="426" y="219" width="48" height="24" rx="8" fill="#02070f"/>
+<rect x="269" y="212" width="62" height="19" rx="5" fill="#b7f34a"/><text x="300" y="226" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="900" fill="#10200d">AWAY</text>
+</svg></div>
+<p class="lead" id="hello">Available cars with a professional driver for city rides, airport trips, family travel and daily journeys. Location likhein, suggestion choose karein, car book karein.</p>
+<div class="stats"><div class="stat"><b>12</b><span>Cars available</span></div><div class="stat"><b>4.9★</b><span>Sample rating</span></div><div class="stat"><b>24/7</b><span>Ride support</span></div></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a href="#cars" style="text-decoration:none;background:#b7f34a;color:#13240e;font-weight:950;padding:16px 24px;border-radius:999px;box-shadow:0 14px 34px #b7f34a44">See cars with driver ↓</a><a href="#add-location" style="text-decoration:none;border:2px solid #ffffff55;color:white;font-weight:900;padding:14px 22px;border-radius:999px">Add your location</a></div><p style="color:#b9cadd;margin-top:14px;font-weight:700">Pehle front page aur cars dekhein — naam, number aur email sirf ride book karte waqt manga jayega.</p></div>
+
+<form class="book" id="routeForm" novalidate><h2>Where are you going?</h2><p>Pickup aur drop location type karein — neeche suggestions ayengi.</p>
+<div class="field"><label>Pickup location</label><input id="pickup" placeholder="Start typing: Clifton, DHA, Airport…" autocomplete="off"><div class="suggest" id="pickupSuggest"></div></div>
+<button type="button" class="swap" id="swapBtn" aria-label="Swap locations">⇅</button>
+<div class="field"><label>Drop location</label><input id="drop" placeholder="Start typing: Saddar, Gulshan, Bahria…" autocomplete="off"><div class="suggest" id="dropSuggest"></div></div>
+<div class="row"><div class="field"><label>Date</label><input type="date" id="rideDate"></div><div class="field"><label>Time</label><input type="time" id="rideTime"></div></div>
+<div class="row"><div class="field"><label>Passengers</label><select id="passengers"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6+</option></select></div>
+<div class="field"><label>Estimated distance</label><select id="distance"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="15">15 km</option><option value="25">25 km</option><option value="40">40 km</option><option value="60">60 km</option></select></div></div>
+<button class="cta" type="button" id="findCarsBtn">Find available cars →</button><button class="ghost" type="button" id="locateBtn">◎ Use my current location</button>
+<div class="err" id="routeErr" style="color:#c62828"></div></form>
+</div></section>
+
+<section id="cars"><div class="wrap"><div class="secHead"><div><div class="eyebrow">Available now</div><h2 class="big">Cars with driver</h2></div><p class="mut" id="routeSummary">Har car ke saath driver included hai. Sample fares PKR mein hain.</p></div>
+<div class="filters" id="filters"></div>
+<div class="filters"><select id="sort"><option value="recommended">Sort: Recommended</option><option value="low">Fare: Low to high</option><option value="high">Fare: High to low</option><option value="seats">Most seats</option></select><select id="seatFilter"><option value="0">Any seats</option><option value="4">4+ seats</option><option value="6">6+ seats</option><option value="10">10+ seats</option></select></div>
+<div class="grid" id="carGrid"></div></div></section>
+
+<section><div class="wrap route"><div><div class="eyebrow">Smart route</div><h2 class="big">Pickup se drop tak, clear ride.</h2><p class="mut">Location suggest box popular Karachi places deta hai. Aap apni exact gali, building ya landmark bhi type kar sakte hain. Booking par driver name, car, fare estimate aur reference milta hai.</p><button class="cta" id="planBtn" type="button" style="width:auto;padding:15px 24px">Plan my ride</button></div>
+<div class="map"><svg viewBox="0 0 600 300" preserveAspectRatio="none"><path d="M70 220 C180 90,300 250,500 65" fill="none" stroke="#b7f34a" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 14"/></svg><div class="dot"></div></div></div></section>
+
+
+<section id="add-location"><div class="wrap"><div class="locCard">
+<div><div class="eyebrow">Your location</div><h2 class="big">Apni location add karein</h2>
+<p class="mut">Ride book karwane ke liye apni exact location save karein — ghar, office, school, hospital ya koi landmark. Save karne ke baad ye location pickup aur drop suggestion box mein bhi ayegi, aur ek tap se ride ke liye use ho jayegi.</p>
+<div class="savedList" id="savedLocationsList"></div></div>
+<form class="locForm" id="locationForm" novalidate>
+<h3 style="font-size:28px;margin:0 0 6px">Add your location</h3>
+<p style="color:#5d6d83;line-height:1.6;margin-top:0">Location ka naam aur area likhein. Chahein to current location bhi add kar sakte hain.</p>
+<div class="field"><label>Location name / address</label><input id="locName" placeholder="e.g. Home — Street 5, Block 2" autocomplete="street-address"></div>
+<div class="field"><label>Area / city</label><input id="locArea" placeholder="e.g. Clifton, Karachi" autocomplete="address-level2"></div>
+<div class="field"><label>Landmark / note (optional)</label><input id="locNote" placeholder="e.g. Blue gate, school ke samne"></div>
+<div class="err" id="locErr"></div><div class="ok" id="locOk"></div>
+<div class="btnRow"><button class="cta" type="button" id="saveLocBtn">Save location</button><button class="secondaryBtn" type="button" id="savePickupBtn">Save & use as pickup</button></div>
+<button class="ghost" type="button" id="savedLocateBtn">◎ Use my current location</button>
+<p style="color:#5d6d83;font-size:13px;line-height:1.6">Demo mein saved locations sirf isi browser mein rehti hain. Real app ke liye backend chahiye hoga.</p>
+</form></div></div></section>
+
+<section id="how"><div class="wrap"><div class="eyebrow">How it works</div><h2 class="big">Teen minute mein ride ready</h2><div class="steps">
+<div class="step"><b>01</b><h3>Apni details add karein</h3><p class="mut">Naam, mobile number aur email se start karein.</p></div>
+<div class="step"><b>02</b><h3>Location choose karein</h3><p class="mut">Pickup aur drop likhein, suggestion box se jagah select karein.</p></div>
+<div class="step"><b>03</b><h3>Car + driver select karein</h3><p class="mut">Seats, fare aur driver rating dekh kar book karein.</p></div>
+<div class="step"><b>04</b><h3>Ride confirm</h3><p class="mut">Reference number ke saath booking save ho jati hai.</p></div></div></div></section>
+
+<section id="reviews"><div class="wrap"><div class="eyebrow">Sample reviews</div><h2 class="big">Riders kya kehte hain</h2><div class="reviews">
+<div class="review"><div class="stars">★★★★★</div><p>“Airport ride time par mili, driver bohat polite tha aur car saaf thi.”</p><b>Mahnoor Siddiqui</b><div class="mut">Clifton → Airport</div></div>
+<div class="review"><div class="stars">★★★★★</div><p>“Family ke liye SUV book ki, location suggestion se address select karna asaan tha.”</p><b>Hamza Sheikh</b><div class="mut">DHA → Bahria Town</div></div>
+<div class="review"><div class="stars">★★★★★</div><p>“Office daily ride ke liye sedan best rahi. Fare pehle se clear tha.”</p><b>Zainab Qureshi</b><div class="mut">Gulshan → Saddar</div></div></div></div></section>
+
+
+<section id="feedback"><div class="wrap">
+<div class="secHead"><div><div class="eyebrow">Review • Suggestion • Information</div><h2 class="big">Ride ke baad review dein, ya information poochein</h2></div>
+<p class="mut">Review, suggestion ya problem yahan likhein. Agar fare, driver, booking ya kisi aur cheez ki information chahiye to dusre box mein sawal pooch lein.</p></div>
+<div class="twoBoxes" style="margin-top:28px">
+
+<form class="boxCard" id="feedbackForm" novalidate>
+<div class="eyebrow" style="color:#4c8a00">Review / Suggestion box</div>
+<h3>Apna review ya suggestion dein</h3>
+<p>Ride complete hone ke baad rating aur review dein, ya Away ko behtar karne ke liye suggestion bhejein.</p>
+<div class="field"><label>Your name</label><input id="fbName" placeholder="Apna naam likhein" autocomplete="name"></div>
+<div class="row"><div class="field"><label>Type</label><select id="fbType"><option>Review</option><option>Suggestion</option><option>Problem</option></select></div>
+<div class="field"><label>Ride reference (optional)</label><input id="fbRef" placeholder="e.g. AWAY-ABC123"></div></div>
+<div class="field"><label>Rating</label><div class="starPick" id="starPick" aria-label="Choose rating">
+<button type="button" data-star="1">★</button><button type="button" data-star="2">★</button><button type="button" data-star="3">★</button><button type="button" data-star="4">★</button><button type="button" data-star="5">★</button>
+</div><input type="hidden" id="fbRating" value="5"></div>
+<div class="field"><label>Review / suggestion</label><textarea id="fbMessage" placeholder="Driver, car, fare ya service ke bare mein likhein…"></textarea></div>
+<div class="err" id="fbErr"></div><div class="ok" id="fbOk"></div>
+<div class="btnRow"><button class="cta" type="button" id="saveFeedbackBtn">Save review / suggestion</button><button class="secondaryBtn" type="button" id="emailFeedbackBtn">Save & email</button></div>
+<p style="font-size:13px">Email button aapki email app kholega — kuch khud-ba-khud send nahi hoga.</p>
+<div class="submittedList" id="feedbackList"></div>
+</form>
+
+<form class="boxCard" id="ask" data-form="askForm" novalidate>
+<div class="eyebrow" style="color:#087ea4">Ask information</div>
+<h3>Information poochein</h3>
+<p>Koi sawal hai? Fare, driver, airport ride, booking change ya payment ke bare mein yahan pooch lein.</p>
+<div class="quickAsk">
+<button type="button" data-ask="Airport ride ka fare kitna hoga?">Airport fare</button>
+<button type="button" data-ask="Driver ride se pehle call karega?">Driver call</button>
+<button type="button" data-ask="Booking change ya cancel kaise hogi?">Booking change</button>
+<button type="button" data-ask="Payment kaise karni hogi?">Payment</button>
+</div>
+<div class="field"><label>Your name</label><input id="askName" placeholder="Apna naam likhein" autocomplete="name"></div>
+<div class="row"><div class="field"><label>Email</label><input id="askEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+<div class="field"><label>Mobile number</label><input id="askPhone" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="tel"></div></div>
+<div class="field"><label>Topic</label><select id="askTopic"><option>Fare information</option><option>Driver / car information</option><option>Booking help</option><option>Airport ride</option><option>Payment information</option><option>Other question</option></select></div>
+<div class="field"><label>Your question</label><textarea id="askMessage" placeholder="Apna sawal yahan likhein…"></textarea></div>
+<div class="err" id="askErr"></div><div class="ok" id="askOk"></div>
+<div class="btnRow"><button class="cta" type="button" id="saveAskBtn">Save question</button><button class="secondaryBtn" type="button" id="emailAskBtn">Save & email question</button></div>
+<p style="font-size:13px">Email button aapki email app kholega — kuch khud-ba-khud send nahi hoga.</p>
+<div class="submittedList" id="questionsList"></div>
+</form>
+
+</div></div></section>
+
+<section id="faq"><div class="wrap"><div class="eyebrow">FAQ</div><h2 class="big">Sawal jawab</h2>
+<details><summary>Kya har car ke saath driver hai?</summary><p class="mut">Ji haan, Away demo mein tamam cars driver ke saath available hain.</p></details>
+<details><summary>Location suggestion kaise kaam karta hai?</summary><p class="mut">Pickup ya drop box mein jagah ka naam type karein, matching places neeche ayengi. Ek suggestion tap karke select karein.</p></details>
+<details><summary>Fare kaise calculate hota hai?</summary><p class="mut">Base fare + per kilometre rate × selected distance. Final real fare traffic aur exact route par depend karega.</p></details>
+<details><summary>Meri details kahan save hoti hain?</summary><p class="mut">Is demo mein naam, number, email aur bookings sirf aapke browser mein save hoti hain.</p></details>
+</div></section></main>
+<footer><div><div class="logo">away<span>.</span></div><p>Sample demo website • Cars, drivers, fares aur reviews sample data hain.</p></div><div>Contact: <a href="mailto:ghaziakhan0525@gmail.com">ghaziakhan0525@gmail.com</a><br><button class="pill" id="myRidesBtn">My rides</button></div></footer>
+
+<div class="modal" id="bookingModal"><div class="sheet"><button class="close" data-close>×</button><div class="eyebrow" style="color:#4c8a00">Confirm ride</div><h2 id="bTitle"></h2><div class="summary" id="bSummary"></div>
+<div class="field"><label>Pickup</label><input id="bPickup"></div><div class="field"><label>Drop</label><input id="bDrop"></div>
+<div class="field"><label>Note for driver (optional)</label><input id="bNote" placeholder="Gate number, landmark, luggage…"></div>
+<div class="err" id="bErr" style="color:#c62828"></div><button class="cta" id="confirmBtn">Confirm booking</button><div class="ok" id="bOk"></div><button class="ghost" type="button" id="reviewAfterRideBtn" style="display:none">Ride ke baad review / suggestion dein →</button></div></div>
+
+<div class="modal" id="ridesModal"><div class="sheet"><button class="close" data-close>×</button><h2>My rides</h2><div id="ridesList"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LOCATIONS=["Clifton, Karachi","DHA Phase 6, Karachi","DHA Phase 8, Karachi","Jinnah International Airport, Karachi","Saddar, Karachi","Gulshan-e-Iqbal, Karachi","North Nazimabad, Karachi","Bahria Town Karachi","PECHS, Karachi","Korangi, Karachi","Malir, Karachi","Landhi, Karachi","Nazimabad, Karachi","Federal B Area, Karachi","Gulistan-e-Johar, Karachi","Scheme 33, Karachi","University Road, Karachi","Shahrah-e-Faisal, Karachi","Karachi Cantt Station","City Station, Karachi","Sea View, Karachi","Dolmen Mall Clifton","Lucky One Mall, Karachi","Port Grand, Karachi","Mazar-e-Quaid, Karachi","Empress Market, Saddar","Boat Basin, Clifton","Zamzama, DHA","Tariq Road, Karachi","Hyderi, North Nazimabad","Five Star Chowrangi","NIPA Chowrangi","Johar Chowrangi","Airport Road, Karachi","Malir Cantt, Karachi","Steel Town, Karachi","Bin Qasim, Karachi","Hawksbay, Karachi","Sandspit Beach, Karachi","Thatta","Hyderabad","Nooriabad"];
+const CARS=[
+{name:"Away Mini",type:"Mini",img:"__PIC1__",seats:4,bags:1,base:350,perKm:55,eta:"4 min",driver:"Imran Ali",rating:4.8,plate:"BKR-214",fuel:"Petrol"},
+{name:"Away Compact",type:"Mini",img:"__PIC2__",seats:4,bags:2,base:400,perKm:60,eta:"6 min",driver:"Shahid Mehmood",rating:4.9,plate:"BLS-731",fuel:"Petrol"},
+{name:"Away City Ride",type:"City",img:"__PIC3__",seats:4,bags:2,base:450,perKm:65,eta:"5 min",driver:"Nadeem Akhtar",rating:4.8,plate:"BGQ-508",fuel:"CNG + Petrol"},
+{name:"Away Sedan",type:"Sedan",img:"__PIC4__",seats:4,bags:3,base:600,perKm:80,eta:"7 min",driver:"Asif Raza",rating:4.9,plate:"BKT-902",fuel:"Petrol"},
+{name:"Away Electric",type:"Electric",img:"__PIC5__",seats:4,bags:2,base:700,perKm:75,eta:"8 min",driver:"Danish Iqbal",rating:5.0,plate:"EV-447",fuel:"Electric"},
+{name:"Away Crossover",type:"SUV",img:"__PIC6__",seats:5,bags:4,base:850,perKm:105,eta:"9 min",driver:"Kamran Yousuf",rating:4.9,plate:"BMN-663",fuel:"Petrol"},
+{name:"Away Family SUV",type:"SUV",img:"__PIC7__",seats:6,bags:5,base:950,perKm:115,eta:"10 min",driver:"Rashid Ahmed",rating:4.9,plate:"BPR-118",fuel:"Diesel"},
+{name:"Away Mountain SUV",type:"SUV",img:"__PIC8__",seats:6,bags:5,base:1100,perKm:130,eta:"12 min",driver:"Sajid Hussain",rating:4.8,plate:"BQS-276",fuel:"Diesel"},
+{name:"Away Premium",type:"Premium",img:"__PIC9__",seats:4,bags:3,base:1400,perKm:160,eta:"11 min",driver:"Faisal Nadeem",rating:5.0,plate:"VIP-009",fuel:"Petrol"},
+{name:"Away Luxury",type:"Premium",img:"__PIC10__",seats:4,bags:3,base:1800,perKm:200,eta:"14 min",driver:"Arslan Tariq",rating:5.0,plate:"LUX-786",fuel:"Petrol"},
+{name:"Away Executive",type:"Premium",img:"__PIC11__",seats:4,bags:3,base:1600,perKm:180,eta:"10 min",driver:"Waqas Anwar",rating:4.9,plate:"EXE-331",fuel:"Petrol"},
+{name:"Away Group Van",type:"Van",img:"__PIC12__",seats:12,bags:10,base:1500,perKm:150,eta:"15 min",driver:"Muhammad Saleem",rating:4.9,plate:"VAN-540",fuel:"Diesel"}];
+let activeType="All",selectedCar=null;
+const $=id=>document.getElementById(id), money=n=>"Rs "+n.toLocaleString("en-PK");
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200)}
+const memoryStore={};const store={get(k){try{return localStorage.getItem(k)}catch(e){return memoryStore[k]||null}},set(k,v){memoryStore[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};let currentProfile=null;function profile(){if(currentProfile)return currentProfile;try{currentProfile=JSON.parse(store.get("awayProfile"));return currentProfile}catch(e){return null}}
+function showWelcome(){$("welcomeModal").style.display="";$("welcomeModal").classList.add("open");const p=profile();if(p){$("wName").value=p.name;$("wPhone").value=p.phone;$("wEmail").value=p.email}}
+function applyProfile(){const p=profile();if(p){$("hello").innerHTML="Assalamualaikum <b>"+escapeHtml(p.name.split(" ")[0])+"</b>! Available cars with a professional driver for city rides, airport trips, family travel and daily journeys.";$("profileBtn").textContent=p.name.split(" ")[0]+" • Profile"}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function badField(id,msg){document.querySelectorAll(".field.bad").forEach(f=>f.classList.remove("bad"));const el=$(id);el.closest(".field").classList.add("bad");$("wErr").textContent=msg;el.scrollIntoView({block:"center"});try{el.focus()}catch(e){}}
+function startAway(e){if(e&&e.preventDefault)e.preventDefault();const name=$("wName").value.trim(),phone=$("wPhone").value.trim(),email=$("wEmail").value.trim();$("wErr").textContent="";document.querySelectorAll(".field.bad").forEach(f=>f.classList.remove("bad"));
+if(name.length<2){badField("wName","⚠ Apna naam likhein.");return}
+if(phone.replace(/\D/g,"").length<7){badField("wPhone","⚠ Sahi mobile number likhein, maslan 03xx xxxxxxx.");return}
+if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){badField("wEmail","⚠ Sahi email likhein, maslan name@example.com.");return}
+if(!email){badField("wEmail","⚠ Apna email likhein, maslan name@example.com.");return}
+currentProfile={name,phone,email};store.set("awayProfile",JSON.stringify(currentProfile));$("welcomeModal").classList.remove("open");$("welcomeModal").style.display="none";applyProfile();if(typeof prefillBoxes==="function")prefillBoxes();toast("✅ Welcome to Away, "+name.split(" ")[0]+"! Ab pickup location likhein.");
+setTimeout(()=>{const r=$("routeForm");r.scrollIntoView({behavior:"smooth",block:"start"});window.scrollBy(0,-80);$("pickup").classList.add("glow");setTimeout(()=>$("pickup").classList.remove("glow"),3500)},150)}
+$("welcomeForm").addEventListener("submit",startAway);$("startBtn").addEventListener("click",startAway);$("welcomeForm").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();startAway(e)}});
+["wName","wPhone","wEmail"].forEach(id=>$(id).addEventListener("input",()=>$("wErr").textContent=""));
+$("profileBtn").addEventListener("click",showWelcome);
+function suggest(input,box){function render(){const q=input.value.trim().toLowerCase();const all=(typeof allLocationSuggestions==="function")?allLocationSuggestions():LOCATIONS.map(x=>({label:x,note:"Karachi area"}));const list=all.filter(x=>!q||x.label.toLowerCase().includes(q)).slice(0,8);
+box.innerHTML=list.map(x=>'<button type="button" data-place="'+escapeHtml(x.label)+'">📍 '+escapeHtml(x.label)+'<small>'+escapeHtml(x.note||"Karachi area")+'</small></button>').join("")||'<button type="button">No suggestion — apni location type kar dein</button>';
+box.style.display="block";box.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>{input.value=b.dataset.place;box.style.display="none";updateSummary()})}
+input.addEventListener("focus",render);input.addEventListener("input",render);input.addEventListener("blur",()=>setTimeout(()=>box.style.display="none",180))}
+suggest($("pickup"),$("pickupSuggest"));suggest($("drop"),$("dropSuggest"));
+$("swapBtn").onclick=()=>{const a=$("pickup").value;$("pickup").value=$("drop").value;$("drop").value=a;updateSummary()};
+$("locateBtn").onclick=()=>{if(!navigator.geolocation){toast("Location is browser mein available nahi");return}toast("Location dhoond rahe hain…");
+navigator.geolocation.getCurrentPosition(p=>{$("pickup").value="Current location ("+p.coords.latitude.toFixed(4)+", "+p.coords.longitude.toFixed(4)+")";updateSummary();toast("Current location add ho gayi")},()=>toast("Location permission nahi mili — jagah type kar dein"))};
+function fare(car){return car.base+car.perKm*Number($("distance").value)}
+function updateSummary(){const p=$("pickup").value.trim(),d=$("drop").value.trim();$("routeSummary").textContent=(p&&d)?p+" → "+d+" • "+$("distance").value+" km estimated • Driver included":"Har car ke saath driver included hai. Sample fares PKR mein hain.";renderCars()}
+["distance","passengers"].forEach(id=>$(id).addEventListener("change",updateSummary));
+function findCars(e){if(e&&e.preventDefault)e.preventDefault();if(!$("pickup").value.trim()||!$("drop").value.trim()){$("routeErr").textContent="Pickup aur drop location dono likhein.";return}
+$("routeErr").textContent="";updateSummary();toast("Available cars mil gayi hain — neeche car choose karein");setTimeout(()=>$("cars").scrollIntoView({behavior:"smooth"}),100)}$("routeForm").addEventListener("submit",findCars);$("findCarsBtn").addEventListener("click",findCars);$("routeForm").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();findCars(e)}});
+const types=["All",...new Set(CARS.map(c=>c.type))];
+$("filters").innerHTML=types.map(t=>'<button type="button" data-type="'+t+'" class="'+(t==="All"?"on":"")+'">'+t+'</button>').join("");
+$("filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{activeType=b.dataset.type;$("filters").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderCars()});
+$("sort").onchange=renderCars;$("seatFilter").onchange=renderCars;
+function renderCars(){let list=CARS.filter(c=>(activeType==="All"||c.type===activeType)&&c.seats>=Number($("seatFilter").value));
+if($("sort").value==="low")list.sort((a,b)=>fare(a)-fare(b));if($("sort").value==="high")list.sort((a,b)=>fare(b)-fare(a));if($("sort").value==="seats")list.sort((a,b)=>b.seats-a.seats);
+$("carGrid").innerHTML=list.length?list.map(c=>'<article class="car"><img src="'+c.img+'" alt="'+c.name+' car with driver"><div class="carBody"><div class="carTop"><div><div class="type">'+c.type+'</div><h3>'+c.name+'</h3></div><div class="avail">● Available<br>'+c.eta+'</div></div><div class="meta"><span>👥 '+c.seats+' seats</span><span>🧳 '+c.bags+' bags</span><span>⛽ '+c.fuel+'</span><span>❄ AC</span></div><div class="driver"><span>Driver: <b style="color:white">'+c.driver+'</b></span><span>★ '+c.rating.toFixed(1)+'</span></div><div class="driver"><span>Plate: '+c.plate+'</span><span>Driver included</span></div><div class="price"><div><b>'+money(fare(c))+'</b><br><small>estimated • '+$("distance").value+' km</small></div><button class="bookBtn" data-book="'+c.name+'">Book ride</button></div></div></article>').join(""):'<p class="mut">Is filter mein car available nahi. Seats ya type change karein.</p>';
+$("carGrid").querySelectorAll("[data-book]").forEach(b=>b.onclick=()=>openBooking(CARS.find(c=>c.name===b.dataset.book)))}
+function openBooking(car){if(!profile()){showWelcome();toast("Pehle naam, number aur email add karein");return}selectedCar=car;$("bTitle").textContent=car.name;
+$("bPickup").value=$("pickup").value;$("bDrop").value=$("drop").value;$("bOk").textContent="";$("bErr").textContent="";
+$("bSummary").innerHTML="<b>Driver:</b> "+car.driver+" ★ "+car.rating.toFixed(1)+"<br><b>Car:</b> "+car.type+" • "+car.seats+" seats • Plate "+car.plate+"<br><b>Date/time:</b> "+($("rideDate").value||"Today")+" "+($("rideTime").value||"Now")+"<br><b>Passengers:</b> "+$("passengers").value+"<br><b>Estimated fare:</b> "+money(fare(car))+" ("+$("distance").value+" km)";
+$("bookingModal").classList.add("open")}
+$("confirmBtn").onclick=()=>{if(!$("bPickup").value.trim()||!$("bDrop").value.trim()){$("bErr").textContent="Pickup aur drop location likhein.";return}
+const ref="AWAY-"+Math.random().toString(36).slice(2,8).toUpperCase();let rides=[];try{rides=JSON.parse(store.get("awayRides")||"[]")}catch(e){rides=[]}
+rides.unshift({ref,car:selectedCar.name,driver:selectedCar.driver,pickup:$("bPickup").value,drop:$("bDrop").value,date:$("rideDate").value,time:$("rideTime").value,fare:fare(selectedCar),note:$("bNote").value});
+store.set("awayRides",JSON.stringify(rides));lastRideRef=ref;$("bOk").textContent="Booking confirm ho gayi! Reference: "+ref;const rb=$("reviewAfterRideBtn");if(rb)rb.style.display="block";toast("Ride booked • "+ref)};
+function showRides(){let rides=[];try{rides=JSON.parse(store.get("awayRides")||"[]")}catch(e){rides=[]}
+$("ridesList").innerHTML=rides.length?rides.map((r,i)=>'<div class="ride"><b>'+escapeHtml(r.car)+'</b> • '+escapeHtml(r.ref)+'<br>'+escapeHtml(r.pickup)+' → '+escapeHtml(r.drop)+'<br>Driver: '+escapeHtml(r.driver)+' • '+money(r.fare)+'<br><button data-review="'+escapeHtml(r.ref)+'">Review dein</button> <button data-cancel="'+i+'">Cancel ride</button></div>').join(""):'<p>Abhi koi ride book nahi hui.</p>';
+$("ridesList").querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>goReview(b.dataset.review));$("ridesList").querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{rides.splice(Number(b.dataset.cancel),1);store.set("awayRides",JSON.stringify(rides));showRides();toast("Ride cancel ho gayi")});
+$("ridesModal").classList.add("open")}
+$("myRidesBtn").onclick=showRides;const planBtn=$("planBtn");if(planBtn)planBtn.onclick=()=>$("top").scrollIntoView({behavior:"smooth"});
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".modal").classList.remove("open"));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")}));
+const now=new Date();$("rideDate").value=now.toISOString().slice(0,10);$("rideTime").value=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+
+/* Saved locations, review/suggestion and ask-information */
+function readList(key){try{const v=JSON.parse(store.get(key)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function savedLocations(){return readList("awaySavedLocations")}
+function locationLabel(x){return [x.name,x.area].filter(Boolean).join(", ")}
+function allLocationSuggestions(){
+ const saved=savedLocations().map(x=>({label:locationLabel(x),note:x.note||"Saved location",saved:true}));
+ const base=LOCATIONS.map(x=>({label:x,note:"Karachi area",saved:false}));
+ const seen=new Set();return [...saved,...base].filter(x=>{const k=x.label.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+}
+function renderSavedLocations(){
+ const list=savedLocations(),box=$("savedLocationsList");if(!box)return;
+ box.innerHTML=list.length?list.map((x,i)=>'<div class="savedItem"><b>📍 '+escapeHtml(locationLabel(x))+'</b>'+(x.note?'<small>'+escapeHtml(x.note)+'</small>':'')+'<div class="miniRow"><button type="button" class="miniBtn" data-use-pickup="'+i+'">Use as pickup</button><button type="button" class="miniBtn alt" data-use-drop="'+i+'">Use as drop</button><button type="button" class="miniBtn danger" data-delete-loc="'+i+'">Delete</button></div></div>').join(""):'<div class="savedItem">Abhi koi saved location nahi hai. Right side form se apni location add karein.</div>';
+ box.querySelectorAll("[data-use-pickup]").forEach(b=>b.onclick=()=>useSavedLocation(Number(b.dataset.usePickup),"pickup"));
+ box.querySelectorAll("[data-use-drop]").forEach(b=>b.onclick=()=>useSavedLocation(Number(b.dataset.useDrop),"drop"));
+ box.querySelectorAll("[data-delete-loc]").forEach(b=>b.onclick=()=>{const a=savedLocations();a.splice(Number(b.dataset.deleteLoc),1);store.set("awaySavedLocations",JSON.stringify(a));renderSavedLocations();toast("Saved location delete ho gayi")});
+}
+function useSavedLocation(i,target){
+ const x=savedLocations()[i];if(!x)return;$(target).value=locationLabel(x);updateSummary();
+ $("routeForm").scrollIntoView({behavior:"smooth",block:"start"});window.scrollBy(0,-80);
+ $(target).classList.add("glow");setTimeout(()=>$(target).classList.remove("glow"),3000);
+ toast((target==="pickup"?"Pickup":"Drop")+" location add ho gayi: "+locationLabel(x));
+}
+function saveLocation(useAsPickup){
+ const name=$("locName").value.trim(),area=$("locArea").value.trim(),note=$("locNote").value.trim();
+ $("locErr").textContent="";$("locOk").textContent="";
+ if(name.length<3){$("locErr").textContent="⚠ Apni location ka naam ya address likhein.";$("locName").focus();return}
+ if(area.length<2){$("locErr").textContent="⚠ Area / city likhein, maslan Clifton, Karachi.";$("locArea").focus();return}
+ const list=savedLocations(),label=[name,area].join(", ");
+ if(!list.some(x=>locationLabel(x).toLowerCase()===label.toLowerCase()))list.unshift({name,area,note,createdAt:new Date().toISOString()});
+ store.set("awaySavedLocations",JSON.stringify(list));renderSavedLocations();
+ $("locOk").textContent="✅ Location save ho gayi. Ab ye pickup/drop suggestions mein bhi ayegi.";
+ toast("Location save ho gayi");
+ if(useAsPickup){const idx=savedLocations().findIndex(x=>locationLabel(x).toLowerCase()===label.toLowerCase());useSavedLocation(idx<0?0:idx,"pickup")}
+}
+if($("saveLocBtn"))$("saveLocBtn").onclick=()=>saveLocation(false);
+if($("savePickupBtn"))$("savePickupBtn").onclick=()=>saveLocation(true);
+if($("locationForm"))$("locationForm").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();saveLocation(false)}});
+if($("savedLocateBtn"))$("savedLocateBtn").onclick=()=>{
+ if(!navigator.geolocation){$("locErr").textContent="Location is browser mein available nahi — address type kar dein.";return}
+ toast("Location dhoond rahe hain…");
+ navigator.geolocation.getCurrentPosition(p=>{
+   $("locName").value="Current location ("+p.coords.latitude.toFixed(4)+", "+p.coords.longitude.toFixed(4)+")";
+   if(!$("locArea").value.trim())$("locArea").value="Karachi";
+   $("locErr").textContent="";$("locOk").textContent="Current location mil gayi — ab Save location dabayein.";
+ },()=>{$("locErr").textContent="Location permission nahi mili — apni location type kar dein."});
+};
+
+function starsText(n){n=Math.max(1,Math.min(5,Number(n)||5));return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
+function renderFeedback(){
+ const list=readList("awayFeedback"),box=$("feedbackList");if(!box)return;
+ box.innerHTML=list.length?'<h4 style="margin:6px 0 0">Aapke saved reviews / suggestions</h4>'+list.slice(0,5).map(x=>'<div class="submittedItem"><b>'+escapeHtml(x.type)+' • '+starsText(x.rating)+'</b><br>'+escapeHtml(x.message)+'<small>'+escapeHtml(x.name||"Guest")+(x.ref?" • "+escapeHtml(x.ref):"")+'</small></div>').join(""):'<div class="emptyNote">Abhi koi review ya suggestion save nahi hua.</div>';
+}
+function setRating(n){$("fbRating").value=n;document.querySelectorAll("#starPick button").forEach(b=>b.classList.toggle("on",Number(b.dataset.star)<=n))}
+document.querySelectorAll("#starPick button").forEach(b=>b.onclick=()=>setRating(Number(b.dataset.star)));
+function saveFeedback(emailIt){
+ const p=profile()||{},name=($("fbName").value.trim()||p.name||""),type=$("fbType").value,ref=$("fbRef").value.trim(),rating=Number($("fbRating").value||5),message=$("fbMessage").value.trim();
+ $("fbErr").textContent="";$("fbOk").textContent="";
+ if(name.length<2){$("fbErr").textContent="⚠ Apna naam likhein.";$("fbName").focus();return}
+ if(message.length<3){$("fbErr").textContent="⚠ Review ya suggestion likhein.";$("fbMessage").focus();return}
+ const item={name,type,ref,rating,message,createdAt:new Date().toISOString()},list=readList("awayFeedback");
+ list.unshift(item);store.set("awayFeedback",JSON.stringify(list));renderFeedback();
+ $("fbOk").textContent="✅ Shukriya! Aapka "+type.toLowerCase()+" save ho gaya hai.";toast("Review / suggestion save ho gaya");
+ if(emailIt){
+   const subject=encodeURIComponent("Away "+type+" — "+name);
+   const body=encodeURIComponent("Name: "+name+"\nType: "+type+"\nRating: "+rating+"/5\nRide reference: "+(ref||"-")+"\n\n"+message);
+   window.location.href="mailto:ghaziakhan0525@gmail.com?subject="+subject+"&body="+body;
+ }
+ $("fbMessage").value="";
+}
+if($("saveFeedbackBtn"))$("saveFeedbackBtn").onclick=()=>saveFeedback(false);
+if($("emailFeedbackBtn"))$("emailFeedbackBtn").onclick=()=>saveFeedback(true);
+
+function renderQuestions(){
+ const list=readList("awayQuestions"),box=$("questionsList");if(!box)return;
+ box.innerHTML=list.length?'<h4 style="margin:6px 0 0">Aapke saved sawal</h4>'+list.slice(0,5).map(x=>'<div class="submittedItem"><b>'+escapeHtml(x.topic)+'</b><br>'+escapeHtml(x.message)+'<small>'+escapeHtml(x.name||"Guest")+(x.email?" • "+escapeHtml(x.email):"")+'</small></div>').join(""):'<div class="emptyNote">Abhi koi sawal save nahi hua.</div>';
+}
+function saveQuestion(emailIt){
+ const p=profile()||{},name=($("askName").value.trim()||p.name||""),email=($("askEmail").value.trim()||p.email||""),phone=($("askPhone").value.trim()||p.phone||""),topic=$("askTopic").value,message=$("askMessage").value.trim();
+ $("askErr").textContent="";$("askOk").textContent="";
+ if(name.length<2){$("askErr").textContent="⚠ Apna naam likhein.";$("askName").focus();return}
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("askErr").textContent="⚠ Sahi email likhein, maslan name@example.com.";$("askEmail").focus();return}
+ if(!email&&phone.replace(/\D/g,"").length<7){$("askErr").textContent="⚠ Jawab ke liye email ya mobile number likhein.";$("askEmail").focus();return}
+ if(message.length<3){$("askErr").textContent="⚠ Apna sawal likhein.";$("askMessage").focus();return}
+ const item={name,email,phone,topic,message,createdAt:new Date().toISOString()},list=readList("awayQuestions");
+ list.unshift(item);store.set("awayQuestions",JSON.stringify(list));renderQuestions();
+ $("askOk").textContent="✅ Aapka sawal save ho gaya hai. Email karne ke liye Save & email question bhi use kar sakte hain.";toast("Sawal save ho gaya");
+ if(emailIt){
+   const subject=encodeURIComponent("Away information question — "+topic);
+   const body=encodeURIComponent("Name: "+name+"\nEmail: "+email+"\nMobile: "+phone+"\nTopic: "+topic+"\n\nQuestion:\n"+message);
+   window.location.href="mailto:ghaziakhan0525@gmail.com?subject="+subject+"&body="+body;
+ }
+ $("askMessage").value="";
+}
+if($("saveAskBtn"))$("saveAskBtn").onclick=()=>saveQuestion(false);
+if($("emailAskBtn"))$("emailAskBtn").onclick=()=>saveQuestion(true);
+document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{$("askMessage").value=b.dataset.ask;$("askMessage").focus()});
+
+function prefillBoxes(){
+ const p=profile();if(!p)return;
+ if($("fbName")&&!$("fbName").value)$("fbName").value=p.name||"";
+ if($("askName")&&!$("askName").value)$("askName").value=p.name||"";
+ if($("askEmail")&&!$("askEmail").value)$("askEmail").value=p.email||"";
+ if($("askPhone")&&!$("askPhone").value)$("askPhone").value=p.phone||"";
+}
+let lastRideRef="";
+function goReview(ref){
+ if(ref&&$("fbRef"))$("fbRef").value=ref;
+ prefillBoxes();
+ $("bookingModal").classList.remove("open");$("ridesModal").classList.remove("open");
+ $("feedback").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("fbMessage").focus(),450);
+}
+if($("reviewAfterRideBtn"))$("reviewAfterRideBtn").onclick=()=>goReview(lastRideRef);
+renderSavedLocations();renderFeedback();renderQuestions();setRating(5);prefillBoxes();
+
+applyProfile();prefillBoxes();renderCars();/* Front page pehle dikhe — naam/number/email sirf booking/profile par manga jayega */
+</script></body></html>
